@@ -143,10 +143,9 @@ function render_liveChatTextMessage(liveChatTextMessageRenderer: any, timeInMs: 
         }
     }
     if ('authorBadges' in liveChatTextMessageRenderer) {
-        let authorBadges = liveChatTextMessageRenderer.authorBadges;
-        if (authorBadges.length > 0) {
+        for (const authorBadge of liveChatTextMessageRenderer.authorBadges) {
             o.c_name.classList.add("member");
-            let liveChatAuthorBadgeRenderer = authorBadges[0].liveChatAuthorBadgeRenderer;
+            let liveChatAuthorBadgeRenderer = authorBadge.liveChatAuthorBadgeRenderer;
             if ('customThumbnail' in liveChatAuthorBadgeRenderer &&
                 'thumbnails' in liveChatAuthorBadgeRenderer.customThumbnail) {
                 let thumbnails = liveChatAuthorBadgeRenderer.customThumbnail.thumbnails;
@@ -154,7 +153,12 @@ function render_liveChatTextMessage(liveChatTextMessageRenderer: any, timeInMs: 
                 let img = document.createElement('img');
                 img.setAttribute('src', image_url);
                 o.c_badges.appendChild(img);
-                o.c_badges.classList.add("member");
+            }
+            if ('icon' in liveChatAuthorBadgeRenderer && 'iconType' in liveChatAuthorBadgeRenderer.icon) {
+                const iconType = liveChatAuthorBadgeRenderer.icon.iconType;
+                if (iconType == 'MODERATOR') {
+                    o.c_name.classList.add("moderator");
+                }
             }
         }
     }

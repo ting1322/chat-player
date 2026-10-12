@@ -7,6 +7,7 @@
     --chat-name: rgba(17, 17, 17, 0.6);
     --chat-time: rgba(17, 17, 17, 0.4);
     --yt-live-chat-sponsor-color: #107516;
+    --yt-live-chat-new-moderator-color: #065fd4;
     --yt-live-chat-gray: rgba(17, 17, 17, 0.6);
     --yt-live-chat-gray-bg: rgba(0, 0, 0, 0);
     --yt-live-chat-gift-background-color: rgb(238, 238, 238);
@@ -19,6 +20,7 @@
     --chat-name: rgba(255, 255, 255, 0.7);
     --chat-time: rgba(255, 255, 255, 0.54);
     --yt-live-chat-sponsor-color: #2ba640;
+    --yt-live-chat-new-moderator-color: #3ea6ff;
     --yt-live-chat-gray: rgb(255,255,255);
     --yt-live-chat-gray-bg: rgb(62, 62, 62);
     --yt-live-chat-gift-background-color: rgb(62, 62, 62);
@@ -109,6 +111,9 @@ div.live-chat-gift div.sc-block div.text {
 }
 div.live-chat-item .c_name.member {
     color: var(--yt-live-chat-sponsor-color);
+}
+div.live-chat-item .c_name.moderator {
+    color: var(--yt-live-chat-new-moderator-color);
 }
 div.live-chat-item .c_badges.member {
     padding-right: 4px;
