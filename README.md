@@ -92,6 +92,11 @@ json 檔案預設是影片檔名 + live_chat.json，這也是 yt-dlp 下載下�
 
 從新到舊
 
+## 2026-10-12 v1.1.1
+
+1. .js 改為 .ts (typescript) 並修正一些compile warning
+2. 聊天室板手 (moderator) 改為藍色
+
 ## 2026-07-11 v1.1.0
 
 1. 增加顯示收到會員禮物以及送出xx寶石兩種新東西
