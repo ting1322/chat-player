@@ -8,6 +8,7 @@ const chat_array: number[] = [];
 import { LiveChatItem, LiveChatSC } from './html_template'
 import { prettyFormatTime } from './strfmt'
 import { attachToggleThemeButton } from './theme_btn'
+import { attachFullpage } from './fullpage'
 
 function resizeChatDiv() {
     const height = video1.getClientRects()[0].height
@@ -126,6 +127,9 @@ function render_liveChatTextMessage(liveChatTextMessageRenderer: any, timeInMs: 
     if ('authorBadges' in liveChatTextMessageRenderer) {
         for (const authorBadge of liveChatTextMessageRenderer.authorBadges) {
             o.c_name.classList.add("member");
+            // style.css 的 `.c_badges.member img { width: 1rem; }` 要求 c_badges 也有 member class，
+            // 原本只加在 c_name，徽章圖片會以原始像素大小顯示（32px 或更大），在這裡一併加上。
+            o.c_badges.classList.add("member");
             let liveChatAuthorBadgeRenderer = authorBadge.liveChatAuthorBadgeRenderer;
             if ('customThumbnail' in liveChatAuthorBadgeRenderer &&
                 'thumbnails' in liveChatAuthorBadgeRenderer.customThumbnail) {
@@ -437,6 +441,7 @@ video1.onseeked = function() {
 }
 
 attachToggleThemeButton();
+attachFullpage();
 
 init_js_from_embedded();
 init_setlist_from_embedded();
