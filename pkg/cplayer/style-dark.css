@@ -114,3 +114,110 @@ div.live-chat-item .c_content.gray {
     background-color: var(--yt-live-chat-gray-bg)
 }
 .t_title { padding-left: 0.5rem; }
+
+/* ===== 滿版顯示（fullpage.ts 在 <html> 加上 .fullpage） =====
+   影片填滿視窗左側並保持比例置中，聊天室、時間軸、選項移到右側固定欄 #side-panel。
+   聊天室寬度由 fullpage.ts 設定 --chat-width。
+   main.ts 會用 inline style 設定聊天室高度，這裡以 !important 蓋過。 */
+html.fullpage,
+html.fullpage body {
+    overflow: hidden;
+}
+html.fullpage body {
+    margin: 0;
+}
+html.fullpage #video1 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: calc(100vw - var(--chat-width, 0px)) !important;
+    height: 100vh !important;
+    /* 一般顯示的 #video1 有 max-width / max-height !important，滿版時要解除 */
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0;
+    padding: 0 !important;
+    object-fit: contain; /* 保持比例、置中，多餘部分為黑邊 */
+    background: #000;
+    z-index: 10;
+}
+#side-panel {
+    display: none;
+}
+html.fullpage #side-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: var(--chat-width, 360px);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background-color: var(--background);
+    z-index: 10;
+}
+html.fullpage.fullpage-nochat #side-panel {
+    display: none;
+}
+html.fullpage #side-panel #live-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: auto;
+    height: auto !important;
+    display: block;
+    box-sizing: border-box;
+}
+html.fullpage #side-panel #timestamp {
+    flex: 0 1 auto;
+    max-height: 30vh;
+    overflow: auto;
+    display: block;
+    padding: 4px 8px;
+}
+html.fullpage #side-panel #timestamp:empty {
+    display: none;
+}
+html.fullpage #side-panel #option {
+    flex: 0 0 auto;
+    display: block;
+    padding: 4px 8px;
+}
+/* 聊天室左緣的拖曳把手 */
+#chat-resizer {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: calc(var(--chat-width, 360px) - 3px);
+    width: 6px;
+    cursor: col-resize;
+    z-index: 12;
+}
+html.fullpage:not(.fullpage-nochat) #chat-resizer {
+    display: block;
+}
+#chat-resizer:hover,
+#chat-resizer.dragging {
+    background: rgba(128, 128, 128, 0.45);
+}
+#chat-drag-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 13;
+    cursor: col-resize;
+}
+/* 隱藏聊天室後叫回用的按鈕 */
+#show-chat-btn {
+    display: none;
+    position: fixed;
+    top: 6px;
+    right: 6px;
+    z-index: 12;
+    opacity: 0.6;
+}
+html.fullpage.fullpage-nochat #show-chat-btn {
+    display: block;
+}
+#show-chat-btn:hover {
+    opacity: 1;
+}

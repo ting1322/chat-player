@@ -19,6 +19,8 @@
       <div id="option">
         <label><input id="option-sync" type="checkbox" checked></input>聊天室自動捲動</label>
         <button type="button" id="option-toggle-theme">切換背景顏色(黑/白)</button>
+        <button type="button" id="option-fullpage">滿版顯示 (F2)</button>
+        <button type="button" id="option-toggle-chat">隱藏聊天室 (H)</button>
       </div>
     </div>
     <div style="display:none">

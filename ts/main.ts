@@ -8,6 +8,7 @@ const chat_array: number[] = [];
 import { LiveChatItem, LiveChatSC } from './html_template'
 import { prettyFormatTime } from './strfmt'
 import { attachToggleThemeButton } from './theme_btn'
+import { attachFullpage } from './fullpage'
 
 function resizeChatDiv() {
     const height = video1.getClientRects()[0].height
@@ -440,6 +441,7 @@ video1.onseeked = function() {
 }
 
 attachToggleThemeButton();
+attachFullpage();
 
 init_js_from_embedded();
 init_setlist_from_embedded();
