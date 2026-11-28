@@ -2,6 +2,8 @@
 
 yt-dlp 下載的 XXX.live-chat.json 聊天室紀錄檔，可以用這個專案播放。
 
+另外有好心人做了GUI以及其他改善 [神ノもの的repo](https://github.com/kaminomono/chat-player-gui)
+
 # 功能
 
 - 下載聊天室的貼圖，供離線使用。
