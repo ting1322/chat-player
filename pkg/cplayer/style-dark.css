@@ -16,6 +16,8 @@ body {
 }
 div#main {
     width: 100%;
+    /* 影片與聊天室（都是 inline 元素）整組置中，直立影片時左右不會只留白在右邊 */
+    text-align: center;
 }
 #video1 {
     width: 70%;
@@ -23,6 +25,7 @@ div#main {
 }
 div #live-chat {
     display: inline-block;
+    text-align: left; /* 聊天內容維持靠左（#main 設了置中） */
     overflow-y: scroll;
     overflow-x: hidden;
     width: 25%;
