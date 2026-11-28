@@ -34,14 +34,15 @@ div#main {
     width: 100%;
 }
 #video1 {
-    width: 70%;
+    max-width: 70dvw !important;
+    max-height: 90dvh !important;
     vertical-align: top;
 }
 div #live-chat {
     display: inline-block;
     overflow-y: scroll;
     overflow-x: hidden;
-    width: 25%;
+    width: 25dvw;
     vertical-align: top;
     padding-left: 10px;
     border: 3px solid var(--chat-time);
