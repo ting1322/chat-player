@@ -114,7 +114,7 @@ replace github.com/ting1322/chat-player => ../chat-player
 
 從新到舊
 
-## 2026-12-26 v1.2.1
+## 2026-12-26 v1.2.2
 
 1. 瀏覽器端js改善效能，聊天室很多的時候。 （由codex GPT-6.3 Astra修改）
 2. github 發布版本的機制改用 gh cli （由codex GPT-6.3 Astra修改）
