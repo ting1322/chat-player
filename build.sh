@@ -1,6 +1,6 @@
-#!/bin/bash -x
+#!/bin/bash
 
-set -e
+set -e -x
 
 ver=`cat version.txt`-`git rev-parse --short HEAD`
 
@@ -13,12 +13,12 @@ npm install
 
 npm run build
 
-go test github.com/ting1322/chat-player/pkg/cplayer
+go test ./...
 
-go build -o chatplayer -ldflags "-X main.programVersion=$ver"
+go build -o chatplayer -ldflags "-X main.programVersion=$ver" ./src/tool
 
 zip chatplayer-linux-x86-64.zip chatplayer
 
-GOOS=windows go build -o chatplayer.exe -ldflags "-X main.programVersion=$ver"
+GOOS=windows go build -o chatplayer.exe -ldflags "-X main.programVersion=$ver" ./src/tool
 
 zip chatplayer-windows-x86-64.zip chatplayer.exe

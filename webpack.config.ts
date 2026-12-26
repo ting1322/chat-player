@@ -25,7 +25,7 @@ const config: webpack.Configuration = {
   },
   output: {
     filename: "play-live-chat.js",
-    path: path.resolve(__dirname, "./pkg/cplayer/"),
+    path: path.resolve(__dirname, "./src/"),
   },
 };
 

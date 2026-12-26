@@ -13,7 +13,7 @@ function parse(item, offset = '123') {
 }
 
 test('existing YouTube replay fixture includes emoji', () => {
-    const chat = parseChatLine(readFileSync('pkg/cplayer/testdata/chat-message.json', 'utf8'));
+    const chat = parseChatLine(readFileSync('src/testdata/chat-message.json', 'utf8'));
     assert.equal(chat.kind, 'text');
     assert.equal(chat.timeInMs, 0);
     assert.ok(chat.runs.some(run => run.kind === 'emoji' && run.url.endsWith('emoji_u1f31a.svg')));

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ting1322/chat-player/pkg/cplayer"
+	"github.com/ting1322/chat-player/src"
 )
 
 var (

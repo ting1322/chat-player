@@ -66,6 +66,26 @@ json 檔案預設是影片檔名 + live_chat.json，這也是 yt-dlp 下載下�
 3. 執行 build.sh
 4. 得到 chatplayer.exe
 
+## 在其他 Go 專案使用
+
+需要 Go 1.24 以上。請選用包含此目錄結構的版本，並將 import 改為
+
+```go
+import cplayer "github.com/ting1322/chat-player/src"
+```
+
+原有的 `cplayer.NewOption()` 等呼叫可以保留。本機開發時，請將其他專案的
+`go.mod` 中舊的子模組依賴移除，改用以下設定，再執行 `go mod tidy`。
+請依實際位置調整相對路徑。
+
+```go
+replace github.com/ting1322/chat-player => ../chat-player
+```
+
+命令列工具可在本專案根目錄執行 `go run ./src/tool`。
+修改 `ts/` 後請執行 `npm run build`，並一併提交 `src/play-live-chat.js`
+和 `src/play-live-chat.js.map`，供 Go 編譯時嵌入。
+
 # 補充說明
 
 1. 影片必須是 mp4 或 webm，瀏覽器只能播放這兩種。千萬別用 mkv。
