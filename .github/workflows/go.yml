@@ -6,9 +6,7 @@ name: Go
 on:
   push:
     tags:
-      - 'v1.*'
-    branches:
-      - 'main'
+      - 'v*'
 
 jobs:
 
