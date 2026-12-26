@@ -2,6 +2,7 @@ package cplayer
 
 import (
 	"bufio"
+	"html"
 	"log"
 	"os"
 	"path/filepath"
@@ -77,12 +78,7 @@ func ProcessVideo(option *Option, videoFile string) error {
 		}
 		liveChatText = append(liveChatText, jsonText)
 	}
-	htmText := TemplateHtm
-	htmText = strings.ReplaceAll(htmText, "{{video}}", videoPathInHtm)
-	htmText = strings.ReplaceAll(htmText, "{{title}}", filepath.Base(videoFile))
-	htmText = strings.ReplaceAll(htmText, "{{video-type}}", videoType)
-	htmText = strings.ReplaceAll(htmText, "{{live-chat-json}}", strings.Join(liveChatText, "\n"))
-	htmText = strings.ReplaceAll(htmText, "{{setlist-json}}", setlistJsonText)
+
 	var js string
 	var css string
 	if option.SplitRes {
@@ -99,8 +95,17 @@ func ProcessVideo(option *Option, videoFile string) error {
 			css = "<style>\n" + StyleCss + "\n</style>"
 		}
 	}
-	htmText = strings.ReplaceAll(htmText, "{{javascript1}}", js)
-	htmText = strings.ReplaceAll(htmText, "{{stylecss1}}", css)
+	// Escape text nodes without expanding every JSON quote.
+	escapeText := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
+	htmText := strings.NewReplacer(
+		"{{video}}", html.EscapeString(videoPathInHtm),
+		"{{title}}", html.EscapeString(filepath.Base(videoFile)),
+		"{{video-type}}", html.EscapeString(videoType),
+		"{{live-chat-json}}", escapeText.Replace(strings.Join(liveChatText, "\n")),
+		"{{setlist-json}}", escapeText.Replace(setlistJsonText),
+		"{{javascript1}}", js,
+		"{{stylecss1}}", css,
+	).Replace(TemplateHtm)
 
 	log.Println("output: " + outputFilename)
 	outputFile.WriteString(htmText)

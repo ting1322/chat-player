@@ -82,11 +82,6 @@ export function attachFullpage() {
     resizer.title = '拖曳調整聊天室寬度';
     document.body.appendChild(resizer);
 
-    // 讓 main.ts 的 resizeChatDiv() 重新計算聊天室高度（一般顯示時需要）
-    function fireResize() {
-        window.dispatchEvent(new Event('resize'));
-    }
-
     function apply() {
         root.classList.toggle('fullpage', fullpage);
         root.classList.toggle('fullpage-nochat', fullpage && chatHidden);
@@ -107,8 +102,6 @@ export function attachFullpage() {
         }
         btnFullpage.textContent = fullpage ? '一般顯示 (F2)' : '滿版顯示 (F2)';
         btnToggleChat.style.display = fullpage ? '' : 'none';
-        fireResize();
-        setTimeout(fireResize, 300);
     }
 
     function toggleFullpage() {
