@@ -64,10 +64,7 @@ func preprocessJson(option *Option, down ImgDownloader, jsonText, outDir string)
 							thumbnails := n.([]any)
 							for _, thumbnail := range thumbnails {
 								image_url := thumbnail.(jmap)["url"].(string)
-								filename := hashUrlFilename(image_url)
-								filename = down.Download(filepath.Join(outDir, filename), image_url)
-								filename, _ = filepath.Rel(outDir, filename)
-								thumbnail.(jmap)["url"] = filename
+								thumbnail.(jmap)["url"] = downloadImageURL(down, outDir, image_url)
 							}
 						}
 
@@ -84,10 +81,7 @@ func preprocessJson(option *Option, down ImgDownloader, jsonText, outDir string)
 						thumbnails := emoji["image"].(jmap)["thumbnails"].([]any)
 						for _, thumbnail := range thumbnails {
 							image_url := thumbnail.(jmap)["url"].(string)
-							filename := hashUrlFilename(image_url)
-							filename = down.Download(filepath.Join(outDir, filename), image_url)
-							filename, _ = filepath.Rel(outDir, filename)
-							thumbnail.(jmap)["url"] = filename
+							thumbnail.(jmap)["url"] = downloadImageURL(down, outDir, image_url)
 						}
 					}
 				}
@@ -95,10 +89,7 @@ func preprocessJson(option *Option, down ImgDownloader, jsonText, outDir string)
 				thumbnails := render["sticker"].(jmap)["thumbnails"].([]any)
 				for _, thumbnail := range thumbnails {
 					image_url := thumbnail.(jmap)["url"].(string)
-					filename := hashUrlFilename(image_url)
-					filename = down.Download(filepath.Join(outDir, filename), image_url)
-					filename, _ = filepath.Rel(outDir, filename)
-					thumbnail.(jmap)["url"] = filename
+					thumbnail.(jmap)["url"] = downloadImageURL(down, outDir, image_url)
 				}
 			}
 		}
@@ -130,4 +121,17 @@ func preprocessJson(option *Option, down ImgDownloader, jsonText, outDir string)
 	text := string(jsondata)
 	text = strings.ReplaceAll(text, "</", "\\u003C/")
 	return text, nil
+}
+
+// A failed download returns the original URL, not a local filename.
+func downloadImageURL(down ImgDownloader, outDir, imageURL string) string {
+	filename := down.Download(filepath.Join(outDir, hashUrlFilename(imageURL)), imageURL)
+	if filename == imageURL || strings.HasPrefix(filename, "https://") || strings.HasPrefix(filename, "http://") || strings.HasPrefix(filename, "//") {
+		return filename
+	}
+	localPath, err := filepath.Rel(outDir, filename)
+	if err != nil {
+		return imageURL
+	}
+	return filepath.ToSlash(localPath)
 }

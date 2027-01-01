@@ -1,6 +1,7 @@
 package cplayer
 
 import (
+	"encoding/xml"
 	"io"
 	"log"
 	"net/http"
@@ -19,16 +20,12 @@ func (me *HttpImgDownloader) Download(localPath, url string) string {
 	if filename, exist := IsLocalFileExist(localPath); exist {
 		return filename
 	}
-	_, err := os.Stat(localPath)
-	if err == nil {
-		return url
-	}
 	if strings.HasPrefix(url, "//") {
 		url = "https:" + url
 	}
-	_, err = os.Stat(filepath.Dir(localPath))
-	if os.IsNotExist(err) {
-		os.Mkdir(filepath.Dir(localPath), os.ModePerm)
+	if err := os.MkdirAll(filepath.Dir(localPath), os.ModePerm); err != nil {
+		log.Printf("download emoji failed (%s): %v", url, err)
+		return url
 	}
 
 	client := http.Client{
@@ -43,24 +40,61 @@ func (me *HttpImgDownloader) Download(localPath, url string) string {
 		return url
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("download emoji failed (%s): HTTP %d", url, resp.StatusCode)
+		return url
+	}
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Println("靠北，下載表情符號失敗了: " + url)
+		log.Printf("download emoji failed (%s): %v", url, err)
 		return url
 	}
-	if filepath.Ext(localPath) != ".svg" {
-		ext := GetExtension(http.DetectContentType(data))
-		localPath = fileNameWithoutExt(localPath) + ext
-	}
-	file, err := os.Create(localPath)
-	if err != nil {
+	ext := imageExtension(data)
+	if ext == "" {
+		log.Printf("download emoji failed (%s): response is not a supported image", url)
 		return url
 	}
-	defer file.Close()
-	file.Write(data)
-	log.Println("download emilji: " + url)
+	localPath = fileNameWithoutExt(localPath) + ext
+	if err := writeImageAtomically(localPath, data); err != nil {
+		log.Printf("download emoji failed (%s): %v", url, err)
+		return url
+	}
+	log.Println("download emoji: " + url)
 	log.Println("save to: " + localPath)
 	return localPath
+}
+
+// SVG is XML, so http.DetectContentType cannot reliably identify it.
+func imageExtension(data []byte) string {
+	contentType := http.DetectContentType(data)
+	switch contentType {
+	case "image/webp", "image/jpeg", "image/gif", "image/bmp", "image/png":
+		return GetExtension(contentType)
+	}
+	var svg struct {
+		XMLName xml.Name `xml:"svg"`
+	}
+	if xml.Unmarshal(data, &svg) == nil {
+		return ".svg"
+	}
+	return ""
+}
+
+// Only expose the cache filename after the complete file has been written.
+func writeImageAtomically(path string, data []byte) error {
+	file, err := os.CreateTemp(filepath.Dir(path), ".emoji-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	if _, err := file.Write(data); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), path)
 }
 
 func GetExtension(contentType string) string {
@@ -80,33 +114,37 @@ func GetExtension(contentType string) string {
 	}
 }
 
+func isCachedImage(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular() && info.Size() > 0
+}
+
 func IsLocalFileExist(localPath string) (filename string, exist bool) {
-	_, err := os.Stat(localPath)
-	if err == nil {
+	if isCachedImage(localPath) {
 		return localPath, true
 	}
 	p := fileNameWithoutExt(localPath) + ".webp"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	p = fileNameWithoutExt(localPath) + ".svg"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	p = fileNameWithoutExt(localPath) + ".jpg"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	p = fileNameWithoutExt(localPath) + ".gif"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	p = fileNameWithoutExt(localPath) + ".bmp"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	p = fileNameWithoutExt(localPath) + ".png"
-	if _, err := os.Stat(p); err == nil {
+	if isCachedImage(p) {
 		return p, true
 	}
 	return localPath, false
