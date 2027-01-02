@@ -1,12 +1,15 @@
 # [下載點](https://github.com/ting1322/chat-player/releases/latest/download/chatplayer-windows-x86-64.zip)
 
-yt-dlp 下載的 XXX.live-chat.json 聊天室紀錄檔，可以用這個專案播放。
+這個專案可以同步播放影片和 yt-dlp 下載的聊天室紀錄檔（`XXX.live_chat.json`）。
 
 另外有好心人做了GUI以及其他改善 [神ノもの的repo](https://github.com/kaminomono/chat-player-gui)
 
 # 功能
 
-- 下載聊天室的貼圖，供離線使用。
+- 產生可直接用瀏覽器開啟的 `.htm` 檔案，無須架設 HTTP Server。
+  - 請自行準備 MP4 或 WebM 影片。
+  - 聊天室紀錄會嵌入 HTML，貼圖預設會下載到 `images/` 目錄。
+  - 離線播放時，請保留影片、`.htm` 檔案和 `images/` 目錄的相對位置。
 - 滑鼠拉動影片時間軸時，同步捲動聊天室。
 - 點聊天室的紀錄的時間，把影片跳到指定時間。
 - 時間軸 (特定格式.txt)
@@ -17,21 +20,19 @@ yt-dlp 下載的 XXX.live-chat.json 聊天室紀錄檔，可以用這個專案�
    ```
    --write-subs --sub-langs live_chat
    ```
-2. 安裝 python 3 (如果是使用.exe版本的話就不用)
-3. 把程式放在影片的旁邊，然後執行他。
+2. 把程式放在影片旁邊，然後執行它。
    如果有檔案
    ```
    D:\vtuber\maisaki-berry\2022-04-07-メン限\2022-04-07.mp4
    D:\vtuber\maisaki-berry\2022-04-07-メン限\2022-04-07.live_chat.json
    ```
-   那就把程式放在 D:\vtuber\maisaki-berry\2022-04-07-メン限\chatplayer.exe，然後執行他。
-   **注意** 只能使用 mp4 與 webm。mkv 沒辦法播放。
-4. 會看到產生htm檔案，還有.js檔案與 image 目錄，用 firefox 開 htm 檔。
+   就把 `chatplayer.exe` 放在 `D:\vtuber\maisaki-berry\2022-04-07-メン限\` 目錄下執行。
+3. 用 Firefox 開啟產生的 `2022-04-07.mp4.htm`。JavaScript 和 CSS 預設會嵌入 HTML，只有指定 `-split-res` 才會另外輸出。
 
 ## 完整 command line
 
 ```
-chatplay [option] [file or directory]
+chatplayer [options] [file or directory]
 
 option:
   -chat-json string
@@ -43,17 +44,18 @@ option:
   -offset int
         time offset for live chat (second)
   -out-dir string
-        輸出目錄，預設是目前工作目錄
+        指定輸出目錄，預設輸出到影片旁邊（另有指定 -output 時依其路徑）
   -output string
-        output html file, 不指定就是目前工作目錄跟影片同檔名的htm
+        輸出檔案路徑，預設在影片完整檔名後加上 .htm
   -set-list string
-        時間軸 txt 檔
+        目前指定的檔名不會生效，請使用與影片同名的 .txt 檔案
   -split-res
-        分離 javascript, css 檔案，預設是嵌在html裡面
- ```
+        分離 JavaScript 和 CSS 檔案，預設嵌入 HTML
+  -version
+        顯示版本並結束
+```
 
-輸出檔案預設在影片檔旁邊，檔名為影片檔 + .htm。
-json 檔案預設是影片檔名 + live_chat.json，這也是 yt-dlp 下載下來預設的檔名。
+以 `XXX.mp4` 為例，程式預設會在影片所在目錄讀取 `XXX.live_chat.json`，並在同一目錄產生 `XXX.mp4.htm`。
 
 # Build from source
 
@@ -66,29 +68,44 @@ json 檔案預設是影片檔名 + live_chat.json，這也是 yt-dlp 下載下�
 3. 執行 build.sh
 4. 得到 chatplayer.exe
 
+## 修改 HTML 裡的 JavaScript
+
+* TypeScript 原始碼放在 `ts/` 目錄。第一次建置前，請在專案根目錄執行 `npm install`。
+* 修改完請執行 `npm run build`，並一併提交 `src/play-live-chat.js`
+  和 `src/play-live-chat.js.map`，供 Go 編譯時嵌入
+
 ## 在其他 Go 專案使用
 
-需要 Go 1.24 以上。請選用包含此目錄結構的版本，並將 import 改為
+需要 Go 1.24 以上。以下範例使用 `src` 套件產生播放頁面。
 
 ```go
-import cplayer "github.com/ting1322/chat-player/src"
+package main
+
+import (
+    "log"
+
+    cplayer "github.com/ting1322/chat-player/src"
+)
+
+func main() {
+    option := cplayer.NewOption()
+    if err := cplayer.ProcessVideo(option, "XXX.mp4"); err != nil {
+        log.Fatal(err)
+    }
+}
 ```
 
-原有的 `cplayer.NewOption()` 等呼叫可以保留。本機開發時，請將其他專案的
-`go.mod` 中舊的子模組依賴移除，改用以下設定，再執行 `go mod tidy`。
-請依實際位置調整相對路徑。
+可設定的選項請參考 [commandline.go](src/commandline.go) 中的 `Option`，大部分都對應到前面的命令列選項。
 
-```go
+如果要使用本機開發版本，可以在自己的 `go.mod` 加入以下設定，請依實際位置調整相對路徑。
+
+```go.mod
 replace github.com/ting1322/chat-player => ../chat-player
 ```
 
-命令列工具可在本專案根目錄執行 `go run ./src/tool`。
-修改 `ts/` 後請執行 `npm run build`，並一併提交 `src/play-live-chat.js`
-和 `src/play-live-chat.js.map`，供 Go 編譯時嵌入。
-
 # 補充說明
 
-1. 影片必須是 mp4 或 webm，瀏覽器只能播放這兩種。千萬別用 mkv。
+1. 處理整個目錄時，程式只會尋找 `.mp4` 和 `.webm` 影片。程式不支援 `.mkv`。
 2. 聊天室的貼圖會下載並存在 images 目錄，供離線使用。
    可以加參數 --no-download-pic 關閉這個下載功能，讓網頁使用線上的圖片。
    （不建議，考慮會員貼圖有刪除的可能）
@@ -100,16 +117,35 @@ replace github.com/ting1322/chat-player => ../chat-player
    0:01:30 chapter 1
    0:25:00 chapter 2
    ```
-   文字檔如果放在 XXX.webm 旁邊，命名為 set-list.txt，會自動讀入。
-   其他檔案名稱可以用 --set-list FILENAME.txt 輸入。
+   例如影片是 `XXX.webm`，請把時間軸存成同一目錄下的 `XXX.txt`，程式就會自動讀取。
+   目前單檔模式會忽略 `--set-list` 指定的檔名，目錄模式則不接受這個參數。
+   時間軸會顯示在播放頁面下方，點選連結就能跳到指定時間。歌回的影片通常有好心人在留言區提供時間軸。
 5. 一個比較無關的事情，直播中、預期直播結束會砍檔的影片想要備份聊天室，
    你需要同時開兩隻程式，可以選擇 yt-dlp + yt-dlp 開兩次，或是 yt-dlp + ytarchive。
    以前者來說，第一個 yt-dlp 需要下 `--write-subs --sub-langs live_chat --no-download`，
    專門下載聊天室，並開第二個 yt-dlp 加參數 `--no-write-subs` 不要聊天室只下載影片。
    第二個 yt-dlp 可以換成 ytarchive。
 6. 測試過 久遠たま、伊冬ユナ、苺咲べりぃ的影片。如果其他人的影片有問題，給我 json 檔看看。
-   有貓耳的話，處理速度會比較快。
-   
+
+# 其他類似的專案
+
+能讀取 yt-dlp 產生的 `.live_chat.json` 的軟體還蠻多的，大家想解決的問題也稍有不同。挑選時可以考慮以下幾點。
+
+1. 想直接用瀏覽器開啟 HTML，還是也能接受在自己的電腦架設 HTTP Server？
+2. 需要影片與聊天室雙向同步播放，還是只需要重播聊天室？
+3. 想保留原始影片，還是能接受重新轉檔，把聊天室畫面嵌入影片？
+4. 需要離線保存貼圖嗎？會員貼圖可能會被替換，也可能在會員功能關閉後消失。
+
+| 專案                                                                                               | 影片同步   | 貼圖離線保存 | 直接開 HTML |
+|----------------------------------------------------------------------------------------------------|------------|--------------|-------------|
+| **chat-player**                                                                                    | 有         | 有           | 有          |
+| [StreamVault](https://github.com/Rizmi/offline-stream-player)                                      | 有         | 有 (快取)    | 無          |
+| [YT Live Chat Offline Player](https://github.com/salman-mohammad-khan/yt-live-chat-offline-player) | 有         | 無           | 有          |
+| [Higgins Vision](https://higginsvision.francishigginsarchive.biz)                                  | 有         | 無           | —           |
+| [YT Live Chat Replayer](https://github.com/AntonisTorb/YT-Live-Chat-Replayer)                      | 獨立播放   | 有           | 無          |
+| [yt-chat-to-video](https://github.com/koshkokoshka/yt-chat-to-video)                               | 渲染成影片 | 有           | 無          |
+| [chat-player-gui](https://github.com/kaminomono/chat-player-gui)                                   | 有         | 有           | 有          |
+
 # change log
 
 從新到舊
