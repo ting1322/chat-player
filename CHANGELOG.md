@@ -4,10 +4,16 @@
 
 從新到舊
 
+## 2027-01-02 v1.2.3
+
+1. 防止下載圖片遇到404錯誤時，把404這個網頁直接存成png (由GPT-6.3 Astra修改)
+2. BREAKING CHANGE: 移除 `-set-list` 參數，GO API 也一併刪除，這東西一直都沒作用
+   (GPT-6.3 Astra給這個沒用的參數在README補了一堆防禦性說明，我才想起這功能沒做完)
+
 ## 2026-12-26 v1.2.2
 
-1. 瀏覽器端js改善效能，聊天室很多的時候。 （由codex GPT-6.3 Astra修改）
-2. github 發布版本的機制改用 gh cli （由codex GPT-6.3 Astra修改）
+1. 瀏覽器端js改善效能，聊天室很多的時候。 (由codex GPT-6.3 Astra修改)
+2. github 發布版本的機制改用 gh cli (由codex GPT-6.3 Astra修改)
 
 ## 2026-11-28 v1.2.0
 
