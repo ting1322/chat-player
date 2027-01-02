@@ -2,7 +2,6 @@ package cplayer
 
 type Option struct {
 	ChatJson        string
-	SetList         string
 	OutputName      string
 	NoDownloadPic   bool
 	Path            string

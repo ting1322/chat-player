@@ -19,7 +19,6 @@ func parseCommandline() *cplayer.Option {
 	var argVersion bool
 	flag.StringVar(&option.ChatJson, "chat-json", "", "live chat json file (download by yt-dlp)")
 	flag.IntVar(&option.TimeOffsetInSec, "offset", 0, "time offset for live chat (second)")
-	flag.StringVar(&option.SetList, "set-list", "", "時間軸 txt 檔")
 	flag.StringVar(&option.OutputName, "output", "", "output html file, 不指定就是目前工作目錄跟影片同檔名的htm")
 	flag.StringVar(&option.OutDir, "out-dir", "", "輸出目錄，預設是目前工作目錄")
 	flag.BoolVar(&option.NoDownloadPic, "no-download-pic", false, "不要把聊天室貼圖抓下來 (每次開網頁使用youtube檔案)")
@@ -50,8 +49,7 @@ func main() {
 		log.Fatalln(err)
 	}
 	if fileInfo.IsDir() {
-		if len(option.ChatJson) != 0 ||
-			len(option.SetList) != 0 {
+		if len(option.ChatJson) != 0 {
 			log.Fatalln("not support option in directory mode")
 		}
 		webms, err := filepath.Glob(option.Path + "/*.webm")

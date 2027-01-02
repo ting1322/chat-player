@@ -53,8 +53,6 @@ chatplayer [options] [file or directory]
         Override the output directory for the generated files.
   -output string
         Output path. Defaults to the video path with .htm appended.
-  -set-list string
-        Currently ignored in single-file mode. Use a matching .txt file.
   -split-res
         Write JavaScript and CSS to separate files.
   -version
@@ -125,7 +123,7 @@ replace github.com/ting1322/chat-player => ../chat-player
    0:25:00 chapter 2
    ```
 
-   Click a chapter below the player to jump to that time. Single-file mode currently ignores the filename passed to `--set-list`, and directory mode rejects the option.
+   Click a chapter below the player to jump to that time.
 
 5. If a stream might disappear as soon as it ends, capture the chat and video in parallel while it’s live. Run yt-dlp with `--write-subs --sub-langs live_chat --no-download` for chat. For video, run a second instance with `--no-write-subs` or use ytarchive.
 6. Chat Player has been tested with streams by 久遠たま, 伊冬ユナ, and 苺咲べりぃ. If another stream gives you trouble, please share a sample of the chat JSON to help reproduce the issue.

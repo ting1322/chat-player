@@ -51,8 +51,6 @@ option:
         指定輸出目錄，預設輸出到影片旁邊（另有指定 -output 時依其路徑）
   -output string
         輸出檔案路徑，預設在影片完整檔名後加上 .htm
-  -set-list string
-        目前指定的檔名不會生效，請使用與影片同名的 .txt 檔案
   -split-res
         分離 JavaScript 和 CSS 檔案，預設嵌入 HTML
   -version
@@ -126,7 +124,6 @@ replace github.com/ting1322/chat-player => ../chat-player
    0:25:00 chapter 2
    ```
    例如影片是 `XXX.webm`，請把時間軸存成同一目錄下的 `XXX.txt`，程式就會自動讀取。
-   目前單檔模式會忽略 `--set-list` 指定的檔名，目錄模式則不接受這個參數。
    時間軸會顯示在播放頁面下方，點選連結就能跳到指定時間。歌回的影片通常有好心人在留言區提供時間軸。
 5. 一個比較無關的事情，直播中、預期直播結束會砍檔的影片想要備份聊天室，
    你需要同時開兩隻程式，可以選擇 yt-dlp + yt-dlp 開兩次，或是 yt-dlp + ytarchive。
